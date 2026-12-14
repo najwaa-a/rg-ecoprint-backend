@@ -1,78 +1,74 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { CreateProductDto } from './dto/create-product.dto';
-import { UpdateProductDto } from './dto/update-product.dto';
-import { Product } from './entities/product.entity';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class ProductsService {
-  private products: Product[] = [
-    {
-      id: 1,
-      name: 'Sepatu Ecoprint',
-      description: 'Sepatu dengan aksen motif daun alami.',
-      price: 275000,
-      category: 'Fashion',
-      stock: 8,
-    },
-    {
-      id: 2,
-      name: 'Kain Ecoprint Liora',
-      description: 'Kain bermotif alami dengan karakter unik.',
-      price: 185000,
-      category: 'Kain',
-      stock: 12,
-    },
-    {
-      id: 3,
-      name: 'Tas Motif Daun',
-      description: 'Tas kain dengan sentuhan motif botani.',
-      price: 145000,
-      category: 'Aksesori',
-      stock: 6,
-    },
-    {
-      id: 4,
-      name: 'Kipas Ecoprint',
-      description: 'Kipas dekoratif dengan pola tumbuhan.',
-      price: 65000,
-      category: 'Aksesori',
-      stock: 15,
-    },
-  ];
+  constructor(private readonly prisma: PrismaService) {}
 
-  create(createProductDto: CreateProductDto): Product {
-    const newProduct = {
-      id: Date.now(),
-      ...createProductDto,
-    };
-    this.products.push(newProduct);
-    return newProduct;
+  findAll() {
+    return this.prisma.product.findMany({
+      orderBy: { id: 'asc' },
+    });
   }
 
-  findAll(): Product[] {
-    return this.products;
-  }
-
-  findOne(id: number): Product {
-    const product = this.products.find((p) => p.id === id);
+  async findOne(id: number) {
+    const product = await this.prisma.product.findUnique({
+      where: { id },
+    });
     if (!product) {
-      throw new NotFoundException(`Produk dengan ID ${id} tidak ditemukan.`);
+      throw new NotFoundException(`Produk dengan ID ${id} tidak ditemukan`);
     }
     return product;
   }
 
-  update(id: number, updateProductDto: UpdateProductDto): Product {
-    const product = this.findOne(id);
-    Object.assign(product, updateProductDto);
-    return product;
+  create(data: {
+    name: string;
+    description: string;
+    price: number;
+    category: string;
+    stock: number;
+  }) {
+    return this.prisma.product.create({
+      data: {
+        name: data.name,
+        description: data.description,
+        price: Number(data.price),
+        category: data.category,
+        stock: Number(data.stock),
+      },
+    });
   }
 
-  remove(id: number) {
-    const index = this.products.findIndex((p) => p.id === id);
-    if (index === -1) {
-      throw new NotFoundException(`Produk dengan ID ${id} tidak dapat dihapus karena tidak ditemukan.`);
-    }
-    this.products.splice(index, 1);
-    return { message: `Produk dengan ID ${id} berhasil dihapus` };
+  async update(
+    id: number,
+    data: Partial<{
+      name: string;
+      description: string;
+      price: number;
+      category: string;
+      stock: number;
+    }>,
+  ) {
+    await this.findOne(id);
+    return this.prisma.product.update({
+      where: { id },
+      data: {
+        ...data,
+        ...(data.price !== undefined ? { price: Number(data.price) } : {}),
+        ...(data.stock !== undefined ? { stock: Number(data.stock) } : {}),
+      },
+    });
+  }
+
+  async remove(id: number) {
+    await this.findOne(id);
+    return this.prisma.product.delete({
+      where: { id },
+    });
+  }
+
+  async getStats() {
+    const totalProducts = await this.prisma.product.count();
+    return { totalProducts };
   }
 }
