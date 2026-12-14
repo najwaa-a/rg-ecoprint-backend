@@ -3,15 +3,18 @@
 Backend service untuk aplikasi **RG Ecoprint**, dibangun menggunakan kerangka kerja **NestJS** dengan arsitektur MVC (Model-View-Controller), validasi DTO, dan penanganan *error* untuk mendukung manajemen katalog produk secara *real-time*.
 
 ## 🚀 Fitur Utama
-* **RESTful API CRUD:** Mengelola data produk (Create, Read, Update, Delete) secara efisien.
-* **DTO Validation:** Menggunakan `class-validator` dan `class-transformer` untuk memastikan keamanan serta keabsahan data input.
-* **Error Handling:** Penanganan pengecualian (*exception handling*) untuk respons API yang konsisten.
-* **CORS Enabled:** Diaktifkan untuk mendukung integrasi penuh dengan frontend berbasis React / Vite (`rg-ecoprint-frontend`).
+- **RESTful API CRUD Permanen:** Mengelola data produk (Create, Read, Update, Delete) yang tersimpan langsung ke basis data PostgreSQL melalui **Prisma Client**.
+- **Query Statistik Lanjutan:** Menyediakan endpoint statistik (`GET /products/stats/count`) untuk menghitung total produk tersimpan secara *real-time*.
+- **PrismaService Provider:** Integrasi siklus hidup koneksi basis data (`OnModuleInit` & `OnModuleDestroy`) melalui `PrismaModule` global.
+- **DTO Validation & Error Handling:** Menggunakan `class-validator`, `class-transformer`, dan pengecualian standar NestJS (`NotFoundException`) untuk validasi input dan respons API yang konsisten.
+- **CORS Enabled:** Diaktifkan untuk mendukung integrasi penuh dengan frontend berbasis React / Vite (`rg-ecoprint-frontend`).
 
 ## 🛠️ Teknologi yang Digunakan
-* **Node.js** & **TypeScript**
-* **NestJS Framework**
-* **Class Validator & Class Transformer**
+- **Node.js** & **TypeScript**
+- **NestJS Framework**
+- **PostgreSQL** (via Laragon / server lokal)
+- **Prisma ORM** (`prisma` & `@prisma/client`)
+- **Class Validator & Class Transformer**
 
 ---
 
