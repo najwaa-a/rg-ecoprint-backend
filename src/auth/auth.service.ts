@@ -3,17 +3,14 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto, RegisterDto } from './dto/auth.dto';
+import { signJwt } from './jwt.helper';
 
 @Injectable()
 export class AuthService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly jwtService: JwtService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async register(dto: RegisterDto) {
     const existing = await this.prisma.user.findUnique({
@@ -53,9 +50,11 @@ export class AuthService {
     }
 
     const payload = { sub: user.id, email: user.email };
+    const secret = process.env.JWT_SECRET || 'rahasia_jwt_rg_ecoprint_2026';
+
     return {
       message: 'Login berhasil',
-      accessToken: await this.jwtService.signAsync(payload),
+      accessToken: signJwt(payload, secret, 3600),
       user: { id: user.id, name: user.name, email: user.email },
     };
   }
